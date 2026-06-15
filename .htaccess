@@ -1,0 +1,155 @@
+RewriteEngine On
+RewriteRule ^test$ test.html
+
+# =============================================
+# .HTACCESS - Hệ thống Quản lý Thu Phí
+# URL Rewriting và Security
+# =============================================
+
+# Enable Rewrite Engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    
+    # Redirect to index.php if file/directory doesn't exist
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [L,QSA]
+</IfModule>
+
+# =============================================
+# SECURITY SETTINGS
+# =============================================
+
+# Disable directory browsing
+Options -Indexes
+
+# Prevent access to hidden files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protect sensitive files
+<FilesMatch "(^#.*#|\.(bak|config|dist|fla|inc|ini|log|psd|sh|sql|sw[op])|~)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protect config directory files
+<FilesMatch "^(database\.php|config\.php)$">
+    Order deny,allow
+    Deny from all
+</FilesMatch>
+
+# Block access to config and vendor directories via URL patterns
+RedirectMatch 403 /config/
+RedirectMatch 403 /vendor/
+
+# =============================================
+# PERFORMANCE SETTINGS
+# =============================================
+
+# Enable compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Browser caching
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Images
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    
+    # CSS and JavaScript
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    
+    # Fonts
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# =============================================
+# PHP SETTINGS
+# =============================================
+
+# # Set default charset
+# php_value default_charset "UTF-8"
+
+# # Increase upload limits
+# php_value upload_max_filesize 10M
+# php_value post_max_size 10M
+# php_value max_execution_time 300
+# php_value max_input_time 300
+# php_value memory_limit 256M
+
+# # Set timezone
+# php_value date.timezone "Asia/Ho_Chi_Minh"
+
+# # Session settings
+# php_value session.cookie_httponly 1
+# php_value session.use_only_cookies 1
+
+# =============================================
+# ERROR HANDLING
+# =============================================
+
+# Custom error pages (uncomment to use)
+# ErrorDocument 400 /errors/400.html
+# ErrorDocument 401 /errors/401.html
+# ErrorDocument 403 /errors/403.html
+# ErrorDocument 404 /errors/404.html
+# ErrorDocument 500 /errors/500.html
+
+# Disable error display in production (uncomment for production)
+# php_flag display_errors off
+# php_flag display_startup_errors off
+# php_value error_reporting 0
+
+# =============================================
+# CORS SETTINGS (if needed for API)
+# =============================================
+
+# <IfModule mod_headers.c>
+#     Header set Access-Control-Allow-Origin "*"
+#     Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+#     Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+# </IfModule>
+
+# =============================================
+# MIME TYPES
+# =============================================
+
+<IfModule mod_mime.c>
+    AddType application/javascript js
+    AddType application/json json
+    AddType text/css css
+    AddType image/svg+xml svg svgz
+    AddEncoding gzip svgz
+</IfModule>
+
+# =============================================
+# FORCE HTTPS (uncomment for production with SSL)
+# =============================================
+
+# <IfModule mod_rewrite.c>
+#     RewriteEngine On
+#     RewriteCond %{HTTPS} off
+#     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+# =============================================
+# ALLOW PUBLIC FOLDER ACCESS
+# =============================================
+
+<FilesMatch "\.(css|js|jpg|jpeg|png|gif|svg|woff|woff2|ttf|eot)$">
+    Order allow,deny
+    Allow from all
+</FilesMatch>
